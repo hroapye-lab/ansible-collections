@@ -51,7 +51,9 @@
     owner: root
     group: root
     mode: "0600"
-  when: ansible_facts['os_family'] in ["RedHat", "Amazon", "Kylin", "EulerOS", "UOS"]
+  when:
+    - iptables_rules_enabled | bool
+    - ansible_facts['os_family'] in ["RedHat", "Amazon", "Kylin", "EulerOS", "UOS"]
   register: redhat_iptables_config
 
 - name: "copy iptables config for Debian family"
@@ -61,7 +63,9 @@
     owner: root
     group: root
     mode: "0600"
-  when: ansible_facts['os_family'] in ["Debian", "Ubuntu", "Deepin", "LinuxMint"]
+  when:
+    - iptables_rules_enabled | bool
+    - ansible_facts['os_family'] in ["Debian", "Ubuntu", "Deepin", "LinuxMint"]
   register: debian_iptables_config
 
 - name: "enable and start iptables service for RedHat family"
@@ -82,12 +86,14 @@
   ansible.builtin.shell:
     cmd: iptables-restore < /etc/sysconfig/iptables
   when:
+    - iptables_rules_enabled | bool
     - ansible_facts['os_family'] in ["RedHat", "Amazon", "Kylin", "EulerOS", "UOS"]
-    - redhat_iptables_config.changed
+    - redhat_iptables_config is changed
 
 - name: "apply updated iptables rules for Debian family"
   ansible.builtin.shell:
     cmd: iptables-restore < /etc/iptables/rules.v4
   when:
+    - iptables_rules_enabled | bool
     - ansible_facts['os_family'] in ["Debian", "Ubuntu", "Deepin", "LinuxMint"]
-    - debian_iptables_config.changed
+    - debian_iptables_config is changed

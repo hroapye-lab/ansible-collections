@@ -1,7 +1,19 @@
-close_password: "yes"
+# 是否允许关闭 SSH 密码认证（危险操作默认关闭，需显式开启）
+close_password_enabled: false
+
+# SSH 密码认证关闭策略（仅 close_password_enabled: true 时生效）：
+#   auto  —— 提供了 ssh_auth_pubs 时关闭密码认证
+#   force —— 即使没有提供 ssh_auth_pubs 也关闭密码认证
+#   其他  —— 不修改密码认证
+close_password: "auto"
 # 是否替换 Debian 的 /etc/apt/sources.list 并全量升级；"no" 表示保持系统现有源
 source_list_replace: "no"
-# ssh_auth_pub: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCsWdbllsBiXMn/6How/IWRtHp/tGOdB0BRu5hYPkQRGVqW8jYHIpImmfWhd2VulJ2xjqBYaxqsoTwO4dQwO7JZmLvqcws9s9JJQApoTVfxSsWT0+tk9+MzM2o23vu7ifkhA5AnvEOn6IIDAlS+2XGXqtRPacHceBppR43d+2T10n+0auxb1YprTXf4j314iB3K7l43srBFN196DbXYS95bulx2sg5aILbg0Ai+pa5mrM8dYzKu/X54Qqa0uDvEz50ZK3TyOUo8L2EFiCQjA9FtWMsRB70TbtcShnyMLVaMQ+jTDZSjNk3fIJT/T/OP4hTGd+lTBXKBhFAZH1294nuT cheersmind@kpy-fz2-b"
+# 确保写入 root authorized_keys 的公钥列表（追加/确保存在，不覆盖原有其他公钥）
+# 示例：
+# ssh_auth_pubs:
+#   - "ssh-rsa AAAA... user@host1"
+#   - "ssh-ed25519 AAAA... user@host2"
+ssh_auth_pubs: []
 
 # hostname_format 取值：
 #   inventory_hostname  —— 主机名 = inventory 名
@@ -23,6 +35,13 @@ addon_mount_dirs:
   - { path: "/var/log", src: "/opt/log"}
   - { path: "/var/lib/rancher", src: "/opt/data/rancher"}
   - { path: "/var/lib/kubelet", src: "/opt/data/kubelet"}
+
+# 是否启用 iptables 管理（安装包、关闭 firewalld/ufw、启用 iptables/netfilter-persistent 服务）
+iptables_enabled: true
+
+# 是否下发并应用内置的默认 iptables 规则模板（iptables.j2）
+# 设为 false 时：仍会安装服务并关闭其他防火墙，但不会覆盖规则文件也不会执行 iptables-restore
+iptables_rules_enabled: false
 
 iptables_extra_rules:
   - '-A INPUT -p tcp -m state --state NEW -m tcp --dport 80 -j ACCEPT'

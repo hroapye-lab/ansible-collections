@@ -2,7 +2,6 @@
   ansible.builtin.include_tasks:
     file: ssh_key.yml
   tags:
-    - never
     - ssh_only_key
 
 - name: "include task for format hostname"
@@ -115,6 +114,7 @@
 - name: "include iptables.yml enable iptables service"
   ansible.builtin.include_tasks:
     file: iptables.yml
+  when: iptables_enabled | bool
   tags:
     - enable_iptables
 

@@ -50,6 +50,8 @@
         data: "{{ tls_order }}"
         dest: "{{ tls_cert_path }}"
         fullchain_dest: "{{ tls_fullchain_path }}"
+        remaining_days: "{{ tls_remaining_days }}"
+        force: "{{ tls_force_renew }}"
       run_once: true
       delegate_to: localhost
   always:

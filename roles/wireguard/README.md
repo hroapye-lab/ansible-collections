@@ -52,8 +52,8 @@ Peer 可选字段：
 
 ## 行为
 
-1. `wireguard_addresses` 未定义、为 `null` 或为空列表时跳过整个 role。
-2. 按系统族安装标准 WireGuard 包。
+1. 按系统族安装标准 WireGuard 包。
+2. `wireguard_addresses` 未定义、为 `null` 或为空列表时跳过配置与服务管理，仅保留包安装。
 3. 渲染 `/etc/wireguard/{{ wireguard_interface }}.conf`，权限 `0600`。
 4. 模板写入前通过 `wg-quick strip` 校验配置。
 5. 管理 `wg-quick@{{ wireguard_interface }}.service`。

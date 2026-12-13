@@ -1,10 +1,10 @@
 ---
-- name: Skip WireGuard when no addresses are configured
-  ansible.builtin.meta: end_role
-  when: wireguard_addresses | default([], true) | length == 0
-
 - name: Install WireGuard
   ansible.builtin.import_tasks: install.yml
+
+- name: Skip WireGuard configuration when no addresses are configured
+  ansible.builtin.meta: end_role
+  when: wireguard_addresses | default([], true) | length == 0
 
 - name: Create WireGuard configuration directory
   ansible.builtin.file:

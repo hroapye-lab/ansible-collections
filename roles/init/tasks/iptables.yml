@@ -89,6 +89,7 @@
     - iptables_rules_enabled | bool
     - ansible_facts['os_family'] in ["RedHat", "Amazon", "Kylin", "EulerOS", "UOS"]
     - redhat_iptables_config is changed
+  notify: iptables-rules-applied
 
 - name: "apply updated iptables rules for Debian family"
   ansible.builtin.shell:
@@ -97,3 +98,4 @@
     - iptables_rules_enabled | bool
     - ansible_facts['os_family'] in ["Debian", "Ubuntu", "Deepin", "LinuxMint"]
     - debian_iptables_config is changed
+  notify: iptables-rules-applied

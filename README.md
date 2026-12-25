@@ -44,6 +44,34 @@ compose_force_build: true
 compose_skip_up: true
 ```
 
+## Compose 推送方式
+
+`hroapy.misc.deploy_compose` 通过 `compose_push_method` 控制源目录的推送方式，支持以下三种取值：
+
+- `copy`（默认）：Ansible 整目录递归复制，单任务汇总输出，不做过滤。
+- `eachfile`：先创建目录结构再按文件 `loop` 推送，不做过滤；配合 `--check --diff` 可逐文件查看文本内容 diff。
+- `sync`：通过 `rsync` 整目录同步（一次进程），支持 `compose_sync_exclude` 排除模式。
+
+使用 `eachfile` 预览变更示例：
+
+```yaml
+# 扁平变量传入
+compose_push_method: eachfile
+```
+
+```yaml
+# 或通过 compose_config 集中传入
+compose_config:
+  src: freeswitch
+  dir: /opt/compose/freeswitch
+  push_method: eachfile
+```
+
+```bash
+# 命令行临时覆盖并查看逐文件 diff
+ansible-playbook --check --diff --extra-vars compose_push_method=eachfile site.yml
+```
+
 ## 分发与安装
 
 以 git 仓库分发，消费方不直接读取本地文件。

@@ -13,7 +13,7 @@ compose_config: {}
 compose_src: "{{ compose_config.src }}"
 compose_dir: "{{ compose_config.dir }}"
 
-# 源目录内容原样推送；copy 方式不做过滤，要排除就用 sync 方式（见 compose_sync_exclude）。
+# 源目录内容原样推送；copy / eachfile 方式不做过滤，要排除就用 sync 方式（见 compose_sync_exclude）。
 #
 # 压缩包 URL 模式：在控制机下载、解包到 compose_tmp_dir 下以 URL 的 sha1 命名的目录，
 # 同一 URL 第二次运行不再下载；解包结果经 compose_archive_subdir 定位项目根。
@@ -35,7 +35,10 @@ compose_force_build: "{{ compose_config.force_build | default(false) }}"
 # compose_force_build 是 up 调用的参数，因此跳过 up 时也不会构建。
 compose_skip_up: "{{ compose_config.skip_up | default(false) }}"
 
-# 推送方式：copy（Ansible 逐文件）| sync（rsync，一次进程）
+# 推送方式：
+#   - copy：Ansible 整目录递归复制（默认，单任务汇总输出）
+#   - eachfile：逐个文件 loop 复制，配合 --check --diff 可看到逐文件内容 diff
+#   - sync：rsync 整目录同步（一次进程，支持 compose_sync_exclude）
 compose_push_method: "{{ compose_config.push_method | default('copy') }}"
 
 # sync 推送时排除的 rsync 模式，任意层级匹配

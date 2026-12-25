@@ -42,6 +42,42 @@
   when: compose_push_method == 'copy'
   register: compose_push_copy
 
+- name: 逐文件推送项目目录（eachfile）
+  when: compose_push_method == 'eachfile'
+  vars:
+    compose_filetree: >-
+      {{ lookup(
+           'community.general.filetree',
+           [playbook_dir ~ '/files/' ~ compose_src_local,
+            playbook_dir ~ '/' ~ compose_src_local,
+            compose_src_local] | select('directory') | first,
+           wantlist=True
+         )
+         if compose_push_method == 'eachfile' else [] }}
+  block:
+    - name: 创建项目根目录（eachfile）
+      ansible.builtin.file:
+        path: "{{ compose_dir }}"
+        state: directory
+
+    - name: 创建项目子目录（eachfile）
+      ansible.builtin.file:
+        path: "{{ compose_dir }}/{{ item.path }}"
+        state: directory
+      loop: "{{ compose_filetree | selectattr('state', 'eq', 'directory') | sort(attribute='path') }}"
+      loop_control:
+        label: "{{ item.path }}"
+
+    - name: 逐文件推送项目内容（eachfile）
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ compose_dir }}/{{ item.path }}"
+        mode: preserve
+      loop: "{{ compose_filetree | selectattr('state', 'eq', 'file') | sort(attribute='path') }}"
+      loop_control:
+        label: "{{ item.path }}"
+      register: compose_push_eachfile
+
 - name: 推送项目目录（sync）
   ansible.posix.synchronize:
     src: "{{ compose_src_local }}/"

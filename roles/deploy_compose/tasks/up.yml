@@ -13,6 +13,7 @@
   when: >-
     not compose_up_result.changed and
     (compose_push_copy.changed | default(false) or
+     compose_push_eachfile.changed | default(false) or
      compose_push_sync.changed | default(false) or
      compose_render_result.changed | default(false) or
      compose_xml_result.changed | default(false))
